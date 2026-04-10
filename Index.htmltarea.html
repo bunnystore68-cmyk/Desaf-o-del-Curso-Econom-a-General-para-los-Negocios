@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizador — Desafío UANE1068P</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #e2ddd4;
+    --border2: #ccc7bc;
+    --text: #1a1916;
+    --text2: #6b6760;
+    --text3: #9c9892;
+    --green: #1a7a52;
+    --green-bg: #e8f5ee;
+    --green-border: #a8d9bc;
+    --blue: #1a4a7a;
+    --blue-bg: #e8f0f8;
+    --blue-border: #a8c0d9;
+    --amber: #7a4a10;
+    --amber-bg: #fdf3e0;
+    --amber-border: #e8c97a;
+    --red: #7a1a1a;
+    --red-bg: #fde8e8;
+    --accent: #2d6a4f;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: 'IBM Plex Sans', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--text);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-title { font-size: 13px; font-weight: 500; letter-spacing: 0.04em; }
+  .topbar-code { font-family: var(--mono); font-size: 11px; opacity: 0.5; }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: calc(100vh - 52px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 52px;
+    height: calc(100vh - 52px);
+    overflow-y: auto;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 1.25rem;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text2);
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: var(--green-bg); color: var(--green); border-left-color: var(--green); font-weight: 500; }
+  .nav-item.done .nav-dot { background: var(--green); }
+  .nav-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--border2); flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .nav-divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+  .sidebar-section { margin-bottom: 0.25rem; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; padding: 2rem; max-width: 820px; }
+
+  /* ── HEADER CARD ── */
+  .hero {
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .hero p { font-size: 13px; opacity: 0.6; margin-bottom: 1rem; }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 10px;
+    border-radius: 20px; letter-spacing: 0.02em;
+  }
+  .badge-w { background: rgba(255,255,255,0.12); color: #fff; }
+  .progress-wrap { background: rgba(255,255,255,0.1); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: #52c98a; border-radius: 4px;
+    width: 0%; transition: width 0.5s ease;
+  }
+  .progress-row { display: flex; justify-content: space-between; margin-top: 6px; }
+  .progress-row span { font-size: 11px; opacity: 0.5; }
+
+  /* ── SECTION ── */
+  .section { display: none; }
+  .section.visible { display: block; }
+  .section-heading {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 1rem; padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-top {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 1.25rem;
+  }
+  .step-badge {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; flex-shrink: 0;
+  }
+  .step-green { background: var(--green-bg); color: var(--green); }
+  .step-blue  { background: var(--blue-bg);  color: var(--blue);  }
+  .step-amber { background: var(--amber-bg); color: var(--amber); }
+  .step-red   { background: var(--red-bg);   color: var(--red);   }
+  .card-meta { flex: 1; }
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .card-sub { font-size: 11px; font-family: var(--mono); color: var(--text3); }
+
+  /* ── GUIDE BOX ── */
+  .guide {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    font-size: 13px;
+    color: var(--amber);
+    line-height: 1.65;
+  }
+  .guide strong { font-weight: 600; }
+
+  /* ── FORM FIELDS ── */
+  label.field-label {
+    display: block; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 5px;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 11px;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .field { margin-bottom: 1rem; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  .field-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  @media (max-width: 600px) { .field-row, .field-row3 { grid-template-columns: 1fr; } }
+
+  /* ── TABLES ── */
+  .tbl-wrap { overflow-x: auto; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 9px 11px; text-align: left; font-size: 11px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--text2);
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td {
+    padding: 7px 11px; border-bottom: 1px solid var(--border);
+    color: var(--text); vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  td input[type="text"] {
+    border: none; background: transparent; padding: 2px 4px;
+    border-radius: 4px; font-size: 13px; width: 100%;
+  }
+  td input[type="text"]:focus { background: var(--green-bg); border: none; }
+
+  /* ── BUTTONS ── */
+  .btn-save {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    padding: 7px 18px; border-radius: var(--radius);
+    border: 1px solid var(--green-border);
+    background: var(--green-bg); color: var(--green);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-save:hover { background: var(--green); color: #fff; border-color: var(--green); }
+  .save-row { display: flex; align-items: center; gap: 10px; margin-top: 0.75rem; }
+  .saved-msg {
+    font-size: 12px; color: var(--green); opacity: 0;
+    transition: opacity 0.3s; font-weight: 500;
+  }
+
+  /* ── CHECKBOXES ── */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 13px; color: var(--text); margin-bottom: 9px;
+    cursor: pointer; line-height: 1.5;
+  }
+  .check-item input[type="checkbox"] { accent-color: var(--green); margin-top: 2px; flex-shrink: 0; }
+
+  /* ── RUBRIC ── */
+  .rubric-item {
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+  }
+  .rubric-item:last-child { border-bottom: none; }
+  .rubric-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .rubric-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .rubric-pts { font-size: 13px; font-weight: 600; color: var(--green); }
+  .rubric-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rubric-level {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px; font-size: 11px;
+    color: var(--text2); line-height: 1.5;
+  }
+  .rubric-level strong { font-weight: 600; color: var(--text); display: block; margin-bottom: 2px; font-size: 11px; }
+  .rubric-level.avanzado { background: var(--green-bg); border-color: var(--green-border); }
+  .rubric-level.avanzado strong { color: var(--green); }
+
+  /* ── TOTAL CARD ── */
+  .total-card {
+    background: var(--text); color: #fff;
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .total-card span { font-size: 14px; opacity: 0.7; }
+  .total-card strong { font-size: 28px; font-weight: 600; }
+
+  /* ── DELIVERY BOX ── */
+  .delivery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  .delivery-item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+  }
+  .delivery-item .dl { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 3px; }
+  .delivery-item .dv { font-size: 13px; font-weight: 500; color: var(--text); }
+  .code-chip {
+    font-family: var(--mono); font-size: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 12px; color: var(--text2);
+    display: inline-block; margin-top: 4px;
+  }
+
+  /* ── ORAL SECTION ── */
+  .oral-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .oral-step {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 14px;
+  }
+  .oral-step .ot { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .oral-step .od { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .oral-step .om { font-size: 11px; font-family: var(--mono); color: var(--text3); margin-top: 4px; }
+
+  /* ── PRINT BUTTON ── */
+  .print-btn {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    padding: 7px 16px; border-radius: var(--radius);
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+  }
+  .print-btn:hover { background: var(--bg); }
+
+  @media print {
+    .topbar, .sidebar { display: none; }
+    .main { max-width: 100%; padding: 1rem; }
+    .section { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-title">Desafío del Curso — Economía General para los Negocios</span>
+  <span class="topbar-code">UANE1068P</span>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-label" style="margin-bottom:0.75rem;">Progreso del informe</div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Parte 1 — Identificación</div>
+      <button class="nav-item active" id="nav-1.1" onclick="show('s1-1')">
+        <span class="nav-dot" id="dot-1.1"></span> [1.1] Identificación del negocio
+      </button>
+      <button class="nav-item" id="nav-1.2" onclick="show('s1-2')">
+        <span class="nav-dot" id="dot-1.2"></span> [1.2] Precios y competencia
+      </button>
+      <button class="nav-item" id="nav-1.3" onclick="show('s1-3')">
+        <span class="nav-dot" id="dot-1.3"></span> [1.3] Entrevista
+      </button>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Parte 2 — Análisis económico</div>
+      <button class="nav-item" id="nav-2.1" onclick="show('s2-1')">
+        <span class="nav-dot" id="dot-2.1"></span> [2.1] Oferta y demanda
+      </button>
+      <button class="nav-item" id="nav-2.2" onclick="show('s2-2')">
+        <span class="nav-dot" id="dot-2.2"></span> [2.2] Estructura de mercado
+      </button>
+      <button class="nav-item" id="nav-2.3" onclick="show('s2-3')">
+        <span class="nav-dot" id="dot-2.3"></span> [2.3] Contexto macroeconómico
+      </button>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Parte 3 — Síntesis</div>
+      <button class="nav-item" id="nav-3.1" onclick="show('s3-1')">
+        <span class="nav-dot" id="dot-3.1"></span> [3.1] Decisiones económicas
+      </button>
+      <button class="nav-item" id="nav-3.2" onclick="show('s3-2')">
+        <span class="nav-dot" id="dot-3.2"></span> [3.2] Síntesis y reflexión
+      </button>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Evaluación</div>
+      <button class="nav-item" id="nav-rubrica" onclick="show('rubrica')">
+        <span class="nav-dot" id="dot-rubrica"></span> Rúbrica — 20 pts
+      </button>
+      <button class="nav-item" id="nav-entrega" onclick="show('entrega')">
+        <span class="nav-dot" id="dot-entrega"></span> Entrega y sustentación
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero">
+      <h1>Mercado San Jose — Análisis económico de una MYPE</h1>
+      <p>Evaluación Final · Informe técnico + Sustentación oral · Ponderación 60%</p>
+      <div class="badge-row">
+        <span class="badge badge-w">Individual</span>
+        <span class="badge badge-w">Modalidad: Informe PDF + Oral</span>
+        <span class="badge badge-w">Relevancia: Intermedia</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="prog-fill"></div></div>
+      <div class="progress-row">
+        <span id="prog-text">0 de 8 secciones completadas</span>
+        <span id="prog-pct">0%</span>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 1.1 ══════════════════ -->
+    <div class="section visible" id="s1-1">
+      <div class="section-heading">Parte 1 — Identificación del negocio</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-green">1</div>
+          <div class="card-meta">
+            <div class="card-title">Identificación del negocio</div>
+            <div class="card-sub">Sección [1.1] · Paso 1 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué necesitas registrar?</strong> Elige una MYPE real de tu entorno (bodega, restaurante, peluquería, ferretería, etc.). Debes registrar <strong>mínimo 6 datos precisos</strong>: nombre comercial, ubicación, giro del negocio, años de funcionamiento, número de trabajadores y público objetivo. Lista mínimo <strong>10 productos o servicios</strong> principales. Toma <strong>mínimo 5 fotografías</strong> del local y sus productos con permiso del propietario. Para el nivel avanzado, describe también el contexto del entorno (tipo de zona, afluencia, vecindario).
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Nombre comercial del negocio</label>
+            <input type="text" id="f-nombre" placeholder="Ej. Bodega 'Don Lucho'">
+          </div>
+          <div class="field">
+            <label class="field-label">Giro del negocio</label>
+            <input type="text" id="f-giro" placeholder="Ej. Bodega / abarrotes / minimarket">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Ubicación / dirección / distrito</label>
+            <input type="text" id="f-ubic" placeholder="Ej. Jr. Los Álamos 123, Surquillo, Lima">
+          </div>
+          <div class="field">
+            <label class="field-label">Años de funcionamiento</label>
+            <input type="text" id="f-anos" placeholder="Ej. 12 años (desde 2012)">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Número de trabajadores</label>
+            <input type="text" id="f-trab" placeholder="Ej. 3 personas (propietaria + 2 ayudantes)">
+          </div>
+          <div class="field">
+            <label class="field-label">Público objetivo</label>
+            <input type="text" id="f-pub" placeholder="Ej. Vecinos del barrio, amas de casa, trabajadores">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Horario de atención</label>
+            <input type="text" id="f-horario" placeholder="Ej. 6:00 am – 10:00 pm, todos los días">
+          </div>
+          <div class="field">
+            <label class="field-label">Tipo de local</label>
+            <input type="text" id="f-tipo" placeholder="Ej. Local propio / alquilado, área aprox. 25 m²">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Productos y servicios principales (lista mínimo 10, separados por coma)</label>
+          <textarea id="f-prod" rows="3" placeholder="Ej. Arroz, azúcar, aceite vegetal, fideos, leche evaporada, gaseosas, snacks, jabón, papel higiénico, conservas de atún, bebidas energéticas, confitería..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Descripción del entorno y contexto del negocio</label>
+          <textarea id="f-entorno" rows="3" placeholder="Describe la zona donde opera el negocio: tipo de vecindario (residencial, comercial, mixto), afluencia de clientes, presencia de mercados o centros comerciales cercanos, nivel socioeconómico aproximado de la zona..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Fotografías tomadas (lista las fotos que tienes o planeas tomar)</label>
+          <textarea id="f-fotos" rows="2" placeholder="Ej. Foto 1: Fachada del local, Foto 2: Interior con estantes, Foto 3: Lista de precios, Foto 4: Productos importados, Foto 5: Propietaria en caja..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('1.1', 'msg-1.1')">Guardar sección [1.1]</button>
+          <span class="saved-msg" id="msg-1.1">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 1.2 ══════════════════ -->
+    <div class="section" id="s1-2">
+      <div class="section-heading">Parte 1 — Observación de precios y competencia</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-green">2</div>
+          <div class="card-meta">
+            <div class="card-title">Observación de precios y competencia</div>
+            <div class="card-sub">Sección [1.2] · Paso 2 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué hacer?</strong> Realiza una visita de observación de <strong>30-45 minutos</strong> al negocio. Registra los precios de <strong>10 productos principales</strong> del negocio. Identifica <strong>al menos 3 competidores cercanos</strong> (otras bodegas, supermercados, tambo, mercado) y compara precios de 5 productos similares en cada uno. Anota si hay productos sustitutos disponibles en el mercado. Acompaña con registro fotográfico de los productos y precios. Para el nivel avanzado necesitas mínimo 3 evidencias (precios observados, entrevista, registro de afluencia).
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Nombre del competidor 1</label>
+            <input type="text" id="f-c1" placeholder="Ej. Minimarket 'El Ahorro'">
+          </div>
+          <div class="field">
+            <label class="field-label">Nombre del competidor 2</label>
+            <input type="text" id="f-c2" placeholder="Ej. Tambo+ (Jr. Aviación)">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Nombre del competidor 3</label>
+            <input type="text" id="f-c3" placeholder="Ej. Bodega 'Santa Rosa'">
+          </div>
+          <div class="field">
+            <label class="field-label">Distancia aproximada entre competidores</label>
+            <input type="text" id="f-dist" placeholder="Ej. Todos en un radio de 2 cuadras">
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Producto</th>
+                <th>Precio negocio (S/)</th>
+                <th>Precio competidor 1 (S/)</th>
+                <th>Precio competidor 2 (S/)</th>
+                <th>Precio competidor 3 (S/)</th>
+                <th>Sustituto disponible</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><input type="text" placeholder="Arroz Paisana 1kg"></td><td><input type="text" placeholder="3.50"></td><td><input type="text" placeholder="3.40"></td><td><input type="text" placeholder="3.60"></td><td><input type="text" placeholder="3.45"></td><td><input type="text" placeholder="Sí — arroz a granel"></td></tr>
+              <tr><td>2</td><td><input type="text" placeholder="Azúcar rubia 1kg"></td><td><input type="text" placeholder="3.20"></td><td><input type="text" placeholder="3.10"></td><td><input type="text" placeholder="3.30"></td><td><input type="text" placeholder="3.15"></td><td><input type="text" placeholder="Sí — edulcorantes"></td></tr>
+              <tr><td>3</td><td><input type="text" placeholder="Aceite Primor 1L"></td><td><input type="text" placeholder="9.80"></td><td><input type="text" placeholder="9.50"></td><td><input type="text" placeholder="10.00"></td><td><input type="text" placeholder="9.70"></td><td><input type="text" placeholder="Sí — aceite genérico"></td></tr>
+              <tr><td>4</td><td><input type="text" placeholder="Fideos Lavaggi 500g"></td><td><input type="text" placeholder="2.80"></td><td><input type="text" placeholder="2.70"></td><td><input type="text" placeholder="2.90"></td><td><input type="text" placeholder="2.75"></td><td><input type="text" placeholder="No"></td></tr>
+              <tr><td>5</td><td><input type="text" placeholder="Leche Gloria evap. 400g"></td><td><input type="text" placeholder="4.50"></td><td><input type="text" placeholder="4.30"></td><td><input type="text" placeholder="4.60"></td><td><input type="text" placeholder="4.40"></td><td><input type="text" placeholder="Sí — leche Bella Holandesa"></td></tr>
+              <tr><td>6</td><td><input type="text" placeholder="Producto 6"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="Sí / No"></td></tr>
+              <tr><td>7</td><td><input type="text" placeholder="Producto 7"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="Sí / No"></td></tr>
+              <tr><td>8</td><td><input type="text" placeholder="Producto 8"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="Sí / No"></td></tr>
+              <tr><td>9</td><td><input type="text" placeholder="Producto 9"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="Sí / No"></td></tr>
+              <tr><td>10</td><td><input type="text" placeholder="Producto 10"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="0.00"></td><td><input type="text" placeholder="Sí / No"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Análisis de la comparación de precios</label>
+          <textarea id="f-analisis-precios" rows="3" placeholder="Resume qué encontraste al comparar precios: ¿El negocio es más caro o más barato que la competencia? ¿En qué productos hay mayor diferencia? ¿Cómo impacta esto en las decisiones de compra de los clientes?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Productos sustitutos más relevantes identificados</label>
+          <textarea id="f-sustitutos" rows="2" placeholder="Describe los principales sustitutos que los clientes usan cuando los precios suben: marcas alternativas, productos genéricos, presentaciones más pequeñas, etc."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('1.2', 'msg-1.2')">Guardar sección [1.2]</button>
+          <span class="saved-msg" id="msg-1.2">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 1.3 ══════════════════ -->
+    <div class="section" id="s1-3">
+      <div class="section-heading">Parte 1 — Entrevista al responsable</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-green">3</div>
+          <div class="card-meta">
+            <div class="card-title">Entrevista al propietario o encargado</div>
+            <div class="card-sub">Sección [1.3] · Paso 3 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué hacer?</strong> Aplica una entrevista de <strong>15-20 minutos</strong> al propietario o encargado del negocio. Usa un guion de <strong>8-10 preguntas</strong> que cubran: costos principales del negocio, cambios en el volumen de ventas, percepción de la inflación, impacto del tipo de cambio en productos importados, y estrategias frente a la competencia. Graba el audio con permiso o toma notas detalladas. Debes entregar el guion de preguntas y la transcripción o resumen de respuestas.
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Nombre del entrevistado</label>
+            <input type="text" id="f-ent-nombre" placeholder="Ej. Rosa Huamán Quispe">
+          </div>
+          <div class="field">
+            <label class="field-label">Cargo / rol en el negocio</label>
+            <input type="text" id="f-ent-cargo" placeholder="Ej. Propietaria y administradora">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Fecha y hora de la entrevista</label>
+            <input type="text" id="f-ent-fecha" placeholder="Ej. Lunes 07 de abril de 2026, 10:30 am">
+          </div>
+          <div class="field">
+            <label class="field-label">Duración de la entrevista</label>
+            <input type="text" id="f-ent-dur" placeholder="Ej. 18 minutos">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Guion de preguntas (escribe las 8-10 preguntas que usarás)</label>
+          <textarea id="f-guion" rows="10" placeholder="1. ¿Cuáles son sus principales costos mensuales? (alquiler, proveedores, servicios, personal)&#10;2. ¿Cómo ha cambiado el volumen de sus ventas en el último año? ¿Vende más o menos?&#10;3. ¿Ha notado el impacto de la inflación en los precios de sus productos? ¿Cuánto han subido?&#10;4. ¿Qué productos importados vende y cómo le ha afectado la variación del tipo de cambio?&#10;5. ¿Cómo decide cuándo y cuánto subir los precios a sus clientes?&#10;6. ¿Cómo enfrenta la competencia de las cadenas como Tambo o Mass?&#10;7. ¿Sus clientes buscan más ofertas o productos más baratos últimamente? ¿Ha cambiado su comportamiento?&#10;8. ¿Ha tenido que cambiar de proveedor por los aumentos de costo?&#10;9. ¿Qué estrategias usa para mantener a sus clientes fieles?&#10;10. ¿Qué tan difícil está siendo el negocio ahora comparado con años anteriores?"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Transcripción o resumen de respuestas — Pregunta 1 (costos principales)</label>
+          <textarea id="f-r1" rows="3" placeholder="Resume lo que respondió sobre sus costos principales: alquiler mensual, cuánto gasta en mercadería, servicios de luz, agua, si tiene empleados y cuánto les paga..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Resumen respuesta — Pregunta 2 (cambios en ventas)</label>
+          <textarea id="f-r2" rows="3" placeholder="Resume si las ventas han subido, bajado o se mantienen. ¿Cuánto estima que bajaron/subieron? ¿En qué época del año vende más?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Resumen respuesta — Pregunta 3 (percepción de inflación)</label>
+          <textarea id="f-r3" rows="3" placeholder="¿Cómo percibe el propietario la inflación? ¿Ha notado que los precios de sus proveedores subieron? ¿En qué productos más?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Resumen respuesta — Pregunta 4 (tipo de cambio y productos importados)</label>
+          <textarea id="f-r4" rows="3" placeholder="¿Qué productos importados vende (aceites, conservas, lácteos, etc.)? ¿Cómo le ha afectado que el dólar suba? ¿Ha cambiado de marca o proveedor?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Resumen respuestas — Preguntas 5 a 10 (estrategias, competencia, clientes)</label>
+          <textarea id="f-r5" rows="5" placeholder="Resume aquí las respuestas sobre cómo fija precios, cómo enfrenta a la competencia (Tambo, Mass, otros), si sus clientes piden más crédito o buscan productos más baratos, y las estrategias que usa para mantener el negocio (atención personalizada, crédito al barrio, horario extendido, etc.)..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('1.3', 'msg-1.3')">Guardar sección [1.3]</button>
+          <span class="saved-msg" id="msg-1.3">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 2.1 ══════════════════ -->
+    <div class="section" id="s2-1">
+      <div class="section-heading">Parte 2 — Análisis de oferta y demanda</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-blue">4</div>
+          <div class="card-meta">
+            <div class="card-title">Análisis de oferta y demanda del negocio</div>
+            <div class="card-sub">Sección [2.1] · Paso 4 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué analizar?</strong> Con los datos recopilados en la visita y entrevista, identifica los <strong>factores que afectan la demanda</strong> del negocio (ingresos del barrio, gustos y preferencias, estacionalidad, existencia de sustitutos, precio de bienes complementarios) y los <strong>factores que afectan la oferta</strong> (costos de insumos, disponibilidad de proveedores, tecnología disponible, número de competidores). Para el nivel avanzado necesitas mínimo 3 evidencias concretas del negocio en tu análisis.
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Factor identificado</th>
+                <th>Afecta a</th>
+                <th>Dirección del efecto</th>
+                <th>Evidencia observada en el negocio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="text" placeholder="Nivel de ingresos del barrio"></td>
+                <td><input type="text" placeholder="Demanda"></td>
+                <td><input type="text" placeholder="↓ Baja la demanda de productos premium"></td>
+                <td><input type="text" placeholder="Clientes piden presentaciones más pequeñas y marcas genéricas..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Presencia de productos sustitutos"></td>
+                <td><input type="text" placeholder="Demanda"></td>
+                <td><input type="text" placeholder="↓ Reduce demanda del producto original"></td>
+                <td><input type="text" placeholder="Al subir el aceite importado, los clientes cambian al aceite a granel..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Estacionalidad / temporadas"></td>
+                <td><input type="text" placeholder="Demanda"></td>
+                <td><input type="text" placeholder="↑ Sube en fiestas o meses fríos"></td>
+                <td><input type="text" placeholder="En invierno sube la venta de sopas instantáneas y conservas..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Costo de insumos importados"></td>
+                <td><input type="text" placeholder="Oferta"></td>
+                <td><input type="text" placeholder="↑ Sube el costo → ↓ se reduce la cantidad ofrecida"></td>
+                <td><input type="text" placeholder="El aceite importado subió 15% en el último año por tipo de cambio..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Disponibilidad de proveedores"></td>
+                <td><input type="text" placeholder="Oferta"></td>
+                <td><input type="text" placeholder="↑ Mayor disponibilidad → ↑ oferta"></td>
+                <td><input type="text" placeholder="El proveedor de fideos cambió condiciones de crédito, afectando el stock..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Competencia de cadenas modernas"></td>
+                <td><input type="text" placeholder="Demanda"></td>
+                <td><input type="text" placeholder="↓ Reduce demanda hacia el negocio"></td>
+                <td><input type="text" placeholder="Apertura de Tambo en la siguiente cuadra redujo ventas de gaseosas..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Factor 7 (agrega más según lo observado)"></td>
+                <td><input type="text" placeholder="Oferta / Demanda"></td>
+                <td><input type="text" placeholder="↑ / ↓"></td>
+                <td><input type="text" placeholder="Descripción..."></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Análisis explicativo — relación oferta-demanda en el negocio</label>
+          <textarea id="f-ofdem" rows="5" placeholder="Redacta un párrafo explicando cómo interactúan la oferta y la demanda en este negocio. Apóyate en los factores de la tabla y en datos concretos de la entrevista. Incluye: ¿La demanda es elástica o inelástica en los principales productos? ¿Cómo responden los clientes a los cambios de precio? ¿Cómo ajusta el negocio su oferta ante cambios en costos?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Evidencias que sustentan el análisis (mínimo 3 para nivel avanzado)</label>
+          <textarea id="f-evidencias" rows="3" placeholder="Evidencia 1: Tabla de precios comparativa muestra que... &#10;Evidencia 2: El propietario declaró en la entrevista que... &#10;Evidencia 3: Durante la visita se observó que..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('2.1', 'msg-2.1')">Guardar sección [2.1]</button>
+          <span class="saved-msg" id="msg-2.1">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 2.2 ══════════════════ -->
+    <div class="section" id="s2-2">
+      <div class="section-heading">Parte 2 — Estructura de mercado</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-blue">5</div>
+          <div class="card-meta">
+            <div class="card-title">Clasificación de la estructura de mercado</div>
+            <div class="card-sub">Sección [2.2] · Paso 5 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué determinar?</strong> Clasifica qué tipo de estructura de mercado enfrenta el negocio analizado. Las opciones son: <strong>Competencia perfecta</strong> (muchos vendedores, producto homogéneo, ninguno fija precio), <strong>Competencia monopolística</strong> (muchos vendedores, productos diferenciados, cierto poder de precio), <strong>Oligopolio</strong> (pocos vendedores que dominan el mercado) o <strong>Monopolio</strong> (un único proveedor). Describe: número de competidores, diferenciación de productos, barreras de entrada y poder de fijación de precios. Justifica con <strong>mínimo 2 argumentos</strong> con evidencias concretas para el nivel avanzado.
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Tipo de estructura de mercado identificada</label>
+            <input type="text" id="f-mercado" placeholder="Ej. Competencia monopolística">
+          </div>
+          <div class="field">
+            <label class="field-label">Número de competidores directos en la zona</label>
+            <input type="text" id="f-ncomp" placeholder="Ej. 6 bodegas + 2 tambo en 3 cuadras">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">Barreras de entrada al sector</label>
+            <input type="text" id="f-barreras" placeholder="Ej. Bajas — solo se requiere licencia municipal y capital inicial mínimo">
+          </div>
+          <div class="field">
+            <label class="field-label">Poder de fijación de precios del negocio</label>
+            <input type="text" id="f-poder" placeholder="Ej. Limitado — puede ajustar ±10% pero no más por competencia">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Diferenciación del producto/servicio (¿por qué los clientes eligen este negocio?)</label>
+          <textarea id="f-dif" rows="3" placeholder="Explica cómo el negocio se diferencia de la competencia: atención personalizada, crédito al barrio ('fiar'), horario extendido, conocer a los clientes por nombre, servicio de delivery en el barrio, productos de nicho que la competencia no tiene..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Argumento 1 para justificar la clasificación (con evidencia observada)</label>
+          <textarea id="f-arg1" rows="3" placeholder="Ej. El negocio opera en competencia monopolística porque existen numerosos competidores directos (6 bodegas y 2 locales de cadena en un radio de 3 cuadras), lo que impide que ningún negocio tenga poder de mercado significativo. Durante la observación se contaron 4 negocios similares solo en el Jr. Los Álamos..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Argumento 2 para justificar la clasificación (con evidencia observada)</label>
+          <textarea id="f-arg2" rows="3" placeholder="Ej. Sin embargo, el negocio diferencia su servicio a través del crédito informal ('el cuaderno de fiar'), lo que le otorga cierto poder de precio con sus clientes habituales. El propietario confirmó en la entrevista que aproximadamente el 30% de sus ventas son al crédito, lo que genera fidelidad y reduce la elasticidad precio de ese segmento..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('2.2', 'msg-2.2')">Guardar sección [2.2]</button>
+          <span class="saved-msg" id="msg-2.2">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 2.3 ══════════════════ -->
+    <div class="section" id="s2-3">
+      <div class="section-heading">Parte 2 — Contexto macroeconómico</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-blue">6</div>
+          <div class="card-meta">
+            <div class="card-title">Vinculación con indicadores macroeconómicos</div>
+            <div class="card-sub">Sección [2.3] · Paso 6 · Fuentes: INEI y BCRP</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué consultar?</strong> Accede a las fuentes oficiales del INEI (<a href="https://www.inei.gob.pe/bibliotecavirtual/boletines/informe-de-precios/1/" target="_blank" style="color:var(--amber)">inei.gob.pe</a>) y el BCRP (<a href="https://www.bcrp.gob.pe/publicaciones/reporte-de-inflacion.html" target="_blank" style="color:var(--amber)">bcrp.gob.pe</a>) para obtener <strong>mínimo 3 indicadores actualizados</strong>: tasa de inflación actual, tipo de cambio del mes y PBI del sector comercio. Cita siempre la fuente y fecha. Para el nivel avanzado explica <strong>mínimo 2 implicancias concretas</strong> de cómo cada indicador afecta específicamente al negocio analizado, usando ejemplos de la entrevista.
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Indicador macroeconómico</th>
+                <th>Valor actual</th>
+                <th>Fuente oficial</th>
+                <th>Fecha del dato</th>
+                <th>Implicancia concreta para el negocio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="text" placeholder="Tasa de inflación acumulada"></td>
+                <td><input type="text" placeholder="Ej. 3.2% anual"></td>
+                <td><input type="text" placeholder="INEI, Informe Técnico de Inflación"></td>
+                <td><input type="text" placeholder="Marzo 2026"></td>
+                <td><input type="text" placeholder="Los productos de la canasta básica subieron de precio, reduciendo el poder adquisitivo de los clientes del barrio..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Tipo de cambio USD/PEN"></td>
+                <td><input type="text" placeholder="Ej. S/ 3.78 por dólar"></td>
+                <td><input type="text" placeholder="BCRP, Mesa de Dinero"></td>
+                <td><input type="text" placeholder="Abril 2026"></td>
+                <td><input type="text" placeholder="El aceite importado y las conservas se encarecen: costo de reposición subió 15% según la propietaria..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="PBI sector comercio / PBI total"></td>
+                <td><input type="text" placeholder="Ej. +2.1% interanual"></td>
+                <td><input type="text" placeholder="BCRP, Reporte de Inflación 2025"></td>
+                <td><input type="text" placeholder="Trimestre IV 2025"></td>
+                <td><input type="text" placeholder="La desaceleración del PBI afecta el ingreso de los hogares y reduce el gasto en bodegas..."></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Indicador adicional (opcional)"></td>
+                <td><input type="text" placeholder="Valor"></td>
+                <td><input type="text" placeholder="Fuente"></td>
+                <td><input type="text" placeholder="Fecha"></td>
+                <td><input type="text" placeholder="Implicancia..."></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Análisis de vinculación micro-macro (redacta el cuadro explicativo)</label>
+          <textarea id="f-macro" rows="6" placeholder="Explica en detalle cómo cada indicador macroeconómico se manifiesta en el funcionamiento cotidiano del negocio:&#10;&#10;INFLACIÓN: La tasa de inflación del X% se traduce directamente en... El propietario comentó que...&#10;&#10;TIPO DE CAMBIO: La fluctuación del sol frente al dólar (S/ 3.70-3.85) encarece los productos importados como... Según la entrevista, el costo de reposición subió...&#10;&#10;PBI: El desempeño del sector comercio refleja... En la zona, se observa que..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Implicancia concreta 1 (con ejemplo específico del negocio)</label>
+          <textarea id="f-impl1" rows="2" placeholder="Ej. La inflación de 3.2% en alimentos redujo el poder adquisitivo de los clientes: la propietaria reportó que ahora venden más presentaciones de 100g y 250g porque los clientes no pueden comprar kilos completos..."></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">Implicancia concreta 2 (con ejemplo específico del negocio)</label>
+          <textarea id="f-impl2" rows="2" placeholder="Ej. El tipo de cambio a S/ 3.78 encarece el aceite importado: la bodega tuvo que subir el precio del aceite Primor de S/ 8.50 a S/ 9.80 en el último año, perdiendo clientes que migraron al aceite a granel..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('2.3', 'msg-2.3')">Guardar sección [2.3]</button>
+          <span class="saved-msg" id="msg-2.3">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 3.1 ══════════════════ -->
+    <div class="section" id="s3-1">
+      <div class="section-heading">Parte 3 — Decisiones económicas del negocio</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-amber">7</div>
+          <div class="card-meta">
+            <div class="card-title">Matriz de decisiones económicas</div>
+            <div class="card-sub">Sección [3.1] · Paso 7 de la práctica de campo</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué identificar?</strong> Lista <strong>5 decisiones económicas</strong> que el negocio toma regularmente (fijar precios, elegir proveedores, ajustar inventario, contratar o prescindir de personal, decidir qué productos vender, etc.). Para cada decisión, señala qué <strong>conceptos económicos del curso</strong> están involucrados y explica cómo el contexto actual (inflación, tipo de cambio, competencia) influye en esa decisión. Para el nivel avanzado necesitas vincular mínimo <strong>3 conceptos económicos distintos</strong>.
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Decisión económica del negocio</th>
+                <th>Conceptos económicos del curso involucrados</th>
+                <th>Cómo el contexto actual influye en esta decisión</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:600;color:var(--green);">1</td>
+                <td><input type="text" placeholder="Fijación del precio de venta de los productos"></td>
+                <td><input type="text" placeholder="Oferta y demanda, elasticidad precio, competencia monopolística"></td>
+                <td><input type="text" placeholder="La inflación sube los costos → sube el precio de compra → decide cuánto trasladar al cliente sin perderlo a la competencia..."></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--green);">2</td>
+                <td><input type="text" placeholder="Elección y cambio de proveedores"></td>
+                <td><input type="text" placeholder="Costos de producción, precio de insumos, costo de oportunidad"></td>
+                <td><input type="text" placeholder="El alza del tipo de cambio encarece los importados → busca proveedores nacionales o cambia de marca..."></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--green);">3</td>
+                <td><input type="text" placeholder="Ajuste del nivel de inventario / stock"></td>
+                <td><input type="text" placeholder="Costos de almacenamiento, capital de trabajo, riesgo de merma"></td>
+                <td><input type="text" placeholder="Con la inflación, comprar poco frecuente → mayor variación de precios; comprar mucho → inmoviliza capital escaso..."></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--green);">4</td>
+                <td><input type="text" placeholder="Decisión de otorgar crédito informal ('el cuaderno')"></td>
+                <td><input type="text" placeholder="Costo de oportunidad, riesgo, fidelización, demanda"></td>
+                <td><input type="text" placeholder="Con la inflación los clientes tienen menos liquidez y piden más crédito; el negocio evalúa si el riesgo de impago justifica la fidelidad generada..."></td>
+              </tr>
+              <tr>
+                <td style="font-weight:600;color:var(--green);">5</td>
+                <td><input type="text" placeholder="Decisión de horario y días de atención"></td>
+                <td><input type="text" placeholder="Costo marginal, ingreso marginal, costo de oportunidad del tiempo"></td>
+                <td><input type="text" placeholder="Se evalúa si las ventas en horario extendido o días festivos cubren el costo extra (luz, personal) dado el contexto económico actual..."></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Análisis integrador de las decisiones (redacta un párrafo)</label>
+          <textarea id="f-decisiones" rows="4" placeholder="Redacta un párrafo explicando cómo las decisiones del negocio están interrelacionadas y cómo el contexto macroeconómico peruano (inflación, tipo de cambio) condiciona cada una. Por ejemplo: la decisión de cambiar de proveedor impacta en el inventario, que a su vez afecta los precios que puede ofrecer, lo cual define su posición competitiva frente a cadenas como Tambo..."></textarea>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('3.1', 'msg-3.1')">Guardar sección [3.1]</button>
+          <span class="saved-msg" id="msg-3.1">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ SECCIÓN 3.2 ══════════════════ -->
+    <div class="section" id="s3-2">
+      <div class="section-heading">Parte 3 — Síntesis y reflexión personal</div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="step-badge step-amber">8</div>
+          <div class="card-meta">
+            <div class="card-title">Cuadro resumen de hallazgos y reflexión</div>
+            <div class="card-sub">Sección [3.2] · Paso 8 — Cierre del informe</div>
+          </div>
+        </div>
+
+        <div class="guide">
+          <strong>¿Qué redactar?</strong> Resume los <strong>principales hallazgos</strong> del análisis en un cuadro de máximo una página. Luego escribe una <strong>reflexión personal</strong> respondiendo: ¿qué aprendiste del funcionamiento económico real de una MYPE? ¿Qué te sorprendió? ¿Cómo los conceptos teóricos del curso (oferta, demanda, inflación, tipo de cambio, estructuras de mercado) se manifiestan en la práctica cotidiana del negocio?
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Dimensión del análisis</th><th>Hallazgo principal</th><th>Concepto económico aplicado</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="text" placeholder="Estructura de mercado"></td>
+                <td><input type="text" placeholder="Ej. Opera en competencia monopolística con 6+ competidores cercanos"></td>
+                <td><input type="text" placeholder="Competencia monopolística, diferenciación de producto"></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Impacto de la inflación"></td>
+                <td><input type="text" placeholder="Ej. Costos de reposición subieron 15% en el último año"></td>
+                <td><input type="text" placeholder="Inflación, costos de producción, traslado de precios"></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Comportamiento de la demanda"></td>
+                <td><input type="text" placeholder="Ej. Los clientes son sensibles al precio y buscan sustitutos"></td>
+                <td><input type="text" placeholder="Elasticidad precio de la demanda, bienes sustitutos"></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Efecto del tipo de cambio"></td>
+                <td><input type="text" placeholder="Ej. El dólar alto encarece aceites y conservas importadas"></td>
+                <td><input type="text" placeholder="Tipo de cambio, precios internacionales, importaciones"></td>
+              </tr>
+              <tr>
+                <td><input type="text" placeholder="Estrategia de diferenciación"></td>
+                <td><input type="text" placeholder="Ej. El crédito informal retiene a clientes del barrio"></td>
+                <td><input type="text" placeholder="Fidelización, costo de oportunidad, mercado incompleto"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field">
+          <label class="field-label">Reflexión personal — ¿Qué aprendiste del funcionamiento económico real de una MYPE?</label>
+          <textarea id="f-aprendizaje" rows="4" placeholder="Escribe en primera persona qué aprendiste sobre cómo funciona realmente una MYPE en el contexto económico peruano. ¿Cómo aplica la teoría de la clase a las decisiones cotidianas del negocio? Por ejemplo: 'Aprendí que la teoría de la demanda no es solo una curva en un gráfico, sino que se manifiesta cuando Rosa decide no subir el precio del arroz aunque su costo subió, porque sabe que perdería clientes a la competencia inmediatamente...'"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">¿Qué te sorprendió del negocio o del análisis?</label>
+          <textarea id="f-sorpresa" rows="3" placeholder="Describe qué fue lo más inesperado o revelador: ¿la capacidad del propietario para gestionar sin formación económica formal? ¿cómo aplica intuitivamente el concepto de elasticidad? ¿la resiliencia de la MYPE frente a la competencia de grandes cadenas? ¿el impacto real del tipo de cambio en un negocio tan pequeño?"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label">¿Cómo los conceptos del curso se manifiestan en la práctica cotidiana?</label>
+          <textarea id="f-conexion" rows="4" placeholder="Conecta al menos 4 conceptos del curso con situaciones específicas observadas:&#10;&#10;Oferta y demanda: Cuando el precio del aceite subió...&#10;Elasticidad: Los clientes reaccionaron cambiando a...&#10;Inflación: El propietario mencionó que...&#10;Tipo de cambio: El costo de los productos importados...&#10;Estructura de mercado: La competencia con Tambo + significa que..."></textarea>
+        </div>
+
+        <div class="field" style="background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--radius);padding:1rem;">
+          <label class="field-label" style="color:var(--green);">Checklist de evidencias del informe completo</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Mínimo 10 fotografías del local y productos, correctamente rotuladas</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Ficha de identificación del negocio completa (sección 1.1)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Tabla de precios de 10 productos con comparación de 3 competidores (sección 1.2)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Guion de entrevista + transcripción o resumen de respuestas (sección 1.3)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Tabla de análisis de oferta y demanda con mínimo 3 evidencias (sección 2.1)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Clasificación de estructura de mercado con 2+ argumentos (sección 2.2)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Cuadro macro con 3+ indicadores, fuentes citadas y 2+ implicancias (sección 2.3)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Matriz de 5 decisiones vinculadas con conceptos económicos (sección 3.1)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Cuadro resumen + reflexión personal (sección 3.2)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Diapositivas para la sustentación oral preparadas (12-15 min)</label>
+          <label class="check-item"><input type="checkbox" onchange="updateProgress()"> Informe exportado como PDF con nombre: CódigoEstudiante_UANE1068P_EF.pdf</label>
+        </div>
+
+        <div class="save-row">
+          <button class="btn-save" onclick="save('3.2', 'msg-3.2')">Guardar sección [3.2]</button>
+          <span class="saved-msg" id="msg-3.2">✓ Sección guardada</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ RÚBRICA ══════════════════ -->
+    <div class="section" id="rubrica">
+      <div class="section-heading">Rúbrica de evaluación</div>
+
+      <div class="total-card">
+        <div>
+          <div style="font-size:13px;opacity:0.6;margin-bottom:2px;">Puntaje total del desafío</div>
+          <strong>20 puntos</strong>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;opacity:0.6;margin-bottom:2px;">Ponderación final del curso</div>
+          <strong>60%</strong>
+        </div>
+      </div>
+
+      <div class="card">
+
+        <div class="rubric-item">
+          <div class="rubric-top">
+            <span class="rubric-name">1. Identificación y caracterización del negocio</span>
+            <span class="rubric-pts">3 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 3 pts</strong>6+ datos precisos, 5+ fotos, descripción clara del entorno.</div>
+            <div class="rubric-level"><strong>Intermedio — 2 pts</strong>4+ datos, 3+ fotos, público objetivo general.</div>
+            <div class="rubric-level"><strong>Inicial — 1 pt</strong>2+ datos básicos, 1 foto, descripción limitada.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>Sin información o sin evidencia fotográfica.</div>
+          </div>
+        </div>
+
+        <div class="rubric-item">
+          <div class="rubric-top">
+            <span class="rubric-name">2. Análisis de oferta, demanda y estructura de mercado</span>
+            <span class="rubric-pts">4 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 4 pts</strong>3+ evidencias del negocio, clasificación correcta con 2+ argumentos (competencia, diferenciación, barreras, participación).</div>
+            <div class="rubric-level"><strong>Intermedio — 2 pts</strong>2+ evidencias, clasificación con 1 argumento.</div>
+            <div class="rubric-level"><strong>Inicial — 1 pt</strong>1 evidencia, clasificación sin justificación.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>No identifica oferta/demanda ni clasifica el mercado.</div>
+          </div>
+        </div>
+
+        <div class="rubric-item">
+          <div class="rubric-top">
+            <span class="rubric-name">3. Vinculación con indicadores macroeconómicos</span>
+            <span class="rubric-pts">4 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 4 pts</strong>3+ indicadores actualizados, fuente oficial citada, 2+ implicancias concretas (impacto en precios, consumo, empleo o costos).</div>
+            <div class="rubric-level"><strong>Intermedio — 2 pts</strong>2+ indicadores con fuente, 1 implicancia concreta.</div>
+            <div class="rubric-level"><strong>Inicial — 1 pt</strong>1 indicador sin fuente o sin relación clara.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>Sin indicadores o indicadores incorrectos.</div>
+          </div>
+        </div>
+
+        <div class="rubric-item">
+          <div class="rubric-top">
+            <span class="rubric-name">4. Identificación de decisiones económicas</span>
+            <span class="rubric-pts">3 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 3 pts</strong>5 decisiones económicas vinculadas claramente con 3+ conceptos del curso.</div>
+            <div class="rubric-level"><strong>Intermedio — 2 pts</strong>3-4 decisiones vinculadas parcialmente con 2 conceptos.</div>
+            <div class="rubric-level"><strong>Inicial — 1 pt</strong>Menos de 3 decisiones, relación superficial.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>No identifica decisiones económicas.</div>
+          </div>
+        </div>
+
+        <div class="rubric-item">
+          <div class="rubric-top">
+            <span class="rubric-name">5. Calidad de evidencias y documentación</span>
+            <span class="rubric-pts">2 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 2 pts</strong>10+ fotografías, 1 ficha de entrevista completa, 1 tabla de datos. Todo correctamente rotulado y referenciado.</div>
+            <div class="rubric-level"><strong>Intermedio — 1 pt</strong>6+ fotos, fichas o registros parciales, organización mejorable.</div>
+            <div class="rubric-level"><strong>Inicial — 0.5 pts</strong>3+ fotos, sin fichas completas ni tablas.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>Sin evidencias verificables de práctica de campo.</div>
+          </div>
+        </div>
+
+        <div class="rubric-item" style="border-bottom:none;">
+          <div class="rubric-top">
+            <span class="rubric-name">6. Sustentación oral</span>
+            <span class="rubric-pts">4 puntos</span>
+          </div>
+          <div class="rubric-levels">
+            <div class="rubric-level avanzado"><strong>Avanzado — 4 pts</strong>5-7 min, dominio del tema, todos participan, responden correctamente 3+ preguntas del evaluador.</div>
+            <div class="rubric-level"><strong>Intermedio — 2 pts</strong>4-6 min, 75%+ del equipo participa, 2+ preguntas correctas.</div>
+            <div class="rubric-level"><strong>Inicial — 1 pt</strong>2-4 min, 50%+ del equipo, 1 pregunta con dificultad.</div>
+            <div class="rubric-level"><strong>No logrado — 0 pts</strong>No sustenta o desconoce el trabajo realizado.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════ ENTREGA ══════════════════ -->
+    <div class="section" id="entrega">
+      <div class="section-heading">Condiciones de entrega y sustentación oral</div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:1rem;color:var(--text);">Requisitos del informe escrito</div>
+        <div class="delivery-grid">
+          <div class="delivery-item">
+            <div class="dl">Formato</div>
+            <div class="dv">PDF</div>
+          </div>
+          <div class="delivery-item">
+            <div class="dl">Modalidad</div>
+            <div class="dv">Individual</div>
+          </div>
+          <div class="delivery-item">
+            <div class="dl">Semana de entrega</div>
+            <div class="dv">Evaluación Final</div>
+          </div>
+          <div class="delivery-item">
+            <div class="dl">Medio de entrega</div>
+            <div class="dv">Aula virtual</div>
+          </div>
+        </div>
+        <div class="delivery-item" style="margin-bottom:1rem;">
+          <div class="dl">Nombre del archivo</div>
+          <div class="dv"><span class="code-chip">CódigoEstudiante_UANE1068P_EF.pdf</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:1rem;color:var(--text);">Estructura de la sustentación oral — 12 a 15 minutos</div>
+        <div class="oral-steps">
+          <div class="oral-step">
+            <div class="ot">Introducción</div>
+            <div class="od">Presentación del negocio seleccionado, contexto y metodología de trabajo.</div>
+            <div class="om">2-3 min · Paso 1</div>
+          </div>
+          <div class="oral-step">
+            <div class="ot">Análisis microeconómico</div>
+            <div class="od">Oferta, demanda, precios, competencia y estructura de mercado identificada.</div>
+            <div class="om">4-5 min · Pasos 2, 4 y 5</div>
+          </div>
+          <div class="oral-step">
+            <div class="ot">Vinculación macroeconómica</div>
+            <div class="od">Indicadores oficiales y su impacto específico en el negocio analizado.</div>
+            <div class="om">3-4 min · Pasos 3 y 6</div>
+          </div>
+          <div class="oral-step">
+            <div class="ot">Conclusiones</div>
+            <div class="od">Decisiones económicas identificadas y reflexiones del análisis.</div>
+            <div class="om">2-3 min · Pasos 7 y 8</div>
+          </div>
+        </div>
+        <div style="background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:var(--radius);padding:0.9rem 1.1rem;font-size:13px;color:var(--amber);line-height:1.65;">
+          <strong>Requisitos de la sustentación:</strong> Duración total 12-15 minutos · Preparar apoyo visual (diapositivas o informe proyectado) · Estar preparado para responder preguntas sobre conceptos económicos aplicados · Para el nivel avanzado, todos los integrantes participan y responden correctamente 3+ preguntas del evaluador.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;margin-bottom:1rem;color:var(--text);">Estructura del informe escrito (secciones del entregable)</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Sección</th><th>Contenido</th><th>Evidencia requerida</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[1.1]</td><td>Nombre, giro, años, productos/servicios, público objetivo, fotografías del local</td><td>Práctica de campo — Paso 1</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[1.2]</td><td>Tabla de precios de 10 productos, comparación con 3 competidores, sustitutos</td><td>Práctica de campo — Paso 2</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[1.3]</td><td>Guion de preguntas, transcripción o resumen de entrevista</td><td>Práctica de campo — Paso 3</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[2.1]</td><td>Tabla de factores que afectan oferta y demanda con explicación</td><td>Práctica de campo — Paso 4</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[2.2]</td><td>Clasificación del tipo de mercado, características observadas, justificación</td><td>Práctica de campo — Paso 5</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[2.3]</td><td>Indicadores actuales (inflación, tipo de cambio, PBI) con fuentes y su impacto</td><td>Práctica de campo — Paso 6</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[3.1]</td><td>Matriz de 5 decisiones del negocio vinculadas con conceptos económicos</td><td>Práctica de campo — Paso 7</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:12px;">[3.2]</td><td>Cuadro resumen de hallazgos y reflexión personal sobre la experiencia</td><td>Práctica de campo — Paso 8</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script>
+const saved = {};
+const sectionMap = {
+  's1-1': '1.1', 's1-2': '1.2', 's1-3': '1.3',
+  's2-1': '2.1', 's2-2': '2.2', 's2-3': '2.3',
+  's3-1': '3.1', 's3-2': '3.2',
+  'rubrica': 'rubrica', 'entrega': 'entrega'
+};
+const navMap = {
+  's1-1': 'nav-1.1', 's1-2': 'nav-1.2', 's1-3': 'nav-1.3',
+  's2-1': 'nav-2.1', 's2-2': 'nav-2.2', 's2-3': 'nav-2.3',
+  's3-1': 'nav-3.1', 's3-2': 'nav-3.2',
+  'rubrica': 'nav-rubrica', 'entrega': 'nav-entrega'
+};
+
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('visible');
+  const navId = navMap[id];
+  if (navId) document.getElementById(navId).classList.add('active');
+}
+
+function save(key, msgId) {
+  saved[key] = true;
+  const dot = document.getElementById('dot-' + key);
+  if (dot) dot.style.background = '#1a7a52';
+  const msg = document.getElementById(msgId);
+  if (msg) { msg.style.opacity = 1; setTimeout(() => msg.style.opacity = 0, 2500); }
+  updateProgress();
+}
+
+function updateProgress() {
+  const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked').length;
+  const totalFields = 8;
+  const done = Object.keys(saved).length;
+  const pct = Math.min(100, Math.round(((done / totalFields) * 70) + (checkboxes / 11) * 30));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = done + ' de 8 secciones completadas';
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+</script>
+
+</body>
+</html>
